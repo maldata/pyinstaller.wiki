@@ -26,7 +26,8 @@ In [bootloader/src/pyi_splash.h, line 100](https://github.com/maldata/pyinstalle
 
 - Calls `build_script()`, which returns a tcl script as a string
 - Optionally removes unnecessary whitespace from the script
-- Writes the script to a file (file name can be provided as a kwarg in the `Splash` object's constructor
+- Writes the script to a file (file name can be provided as a kwarg in the `Splash` object's constructor)
+- `Splash.__init__()` calls `generate_script()`
 
 [PyInstaller/building/splash.py, line 330, in `Splash.assemble()`](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/splash.py#L330):
 

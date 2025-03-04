@@ -17,14 +17,25 @@ In [bootloader/src/pyi_splash.h, line 100](https://github.com/maldata/pyinstalle
 
 ### Python files
 
+[PyInstaller/building/splash_templates.py, line L204, `build_script()`](https://github.com/pyinstaller/pyinstaller/blob/develop/PyInstaller/building/splash_templates.py#L204)
+
+- Assembles the whole script string by concatenating string constants
+- Options can be provided to customize the script
+
 [PyInstaller/building/splash.py, line 415, `generate_script()`](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/splash.py#L415):
 
 - Calls `build_script()`, which returns a tcl script as a string
 - Optionally removes unnecessary whitespace from the script
 - Writes the script to a file (file name can be provided as a kwarg in the `Splash` object's constructor
 
-[PyInstaller/building/splash_templates.py, line L204, `build_script()`](https://github.com/pyinstaller/pyinstaller/blob/develop/PyInstaller/building/splash_templates.py#L204)
+[PyInstaller/building/splash.py, line 330, in `Splash.assemble()`](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/splash.py#L330):
 
-- Assembles the whole script string by concatenating string constants
-- Options can be provided to customize the script
+- Checks if it's a png or PILImage
+- Does some resizing of the image if needed
+- Puts a bunch of stuff, including the script itself, in a `SplashWriter` object
+- `Splash` is a child of [`Target`](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/datastruct.py#L149), which calls `self.assemble()` in `__postinit__()` 
 
+[PyInstaller/archive/writers.py, line L304](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/archive/writers.py#L304):
+
+- Defines the `SplashWriter` object, which defines the header of the archive (and therefore, how you find the stuff in it, including the tcl script)
+- The `SplashWriter` only seems to do things in its constructor

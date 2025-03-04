@@ -1,0 +1,30 @@
+Welcome to the pyinstaller fork wiki!
+
+The goal here is to implement animated GIF splash screens and then submit a PR upstream.
+
+# Notes
+
+## Relevant files
+
+### Bootloader files
+
+The pyinstaller bootloader has some C code that manages starting up the tcl interpreter in its own thread and executing a script.
+The relevant files are [bootloader/src/pyi_splashlib.h](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splashlib.h), [bootloader/src/pyi_splashlib.c](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splashlib.c), [bootloader/src/pyi_splash.h](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.h), and [bootloader/src/pyi_splash.c](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c). These files are unlikely to require any changes.
+
+In [bootloader/src/pyi_splash.h, line 100](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.h#L100), we can see that `struct SPLASH_CONTEXT` contains a `char* script`, which is the entire tcl script (as a string) that gets assembled.
+
+[bootloader/src/pyi_splash.c, line 74](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#74) houses the `pyi_splash_setup()` function. This copies the script bytes from the bootloader header into the `SPLASH_CONTEXT`. Then, [on line 950] (https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#L950) (inside the thread that executes the tcl interpreter, `_splash_init()`), it actually executes the script by calling `PI_Tcl_EvalEx()`.
+
+### Python files
+
+[PyInstaller/building/splash.py, line 415, `generate_script()`](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/splash.py#L415):
+
+- Calls `build_script()`, which returns a tcl script as a string
+- Optionally removes unnecessary whitespace from the script
+- Writes the script to a file (file name can be provided as a kwarg in the `Splash` object's constructor
+
+[PyInstaller/building/splash_templates.py, line L204, `build_script()`](https://github.com/pyinstaller/pyinstaller/blob/develop/PyInstaller/building/splash_templates.py#L204)
+
+- Assembles the whole script string by concatenating string constants
+- Options can be provided to customize the script
+

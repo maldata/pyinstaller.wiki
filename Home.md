@@ -17,6 +17,8 @@ In [bootloader/src/pyi_splash.h, line 100](https://github.com/maldata/pyinstalle
 
 I think PyInstaller calls some wrappers of [the tcl C API](https://www.tcl-lang.org/man/tcl/TclLib/contents.htm) that are named more or less the same as the normal C API calls.
 
+In [bootloader/src/pyi_splash.c, line 943](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#L943), you can see how the bootloader accesses the bytes of the image and then sets the tcl variable `_image_data` using the C API. All that splash screen data (including the image) gets archived in a binary blob when running the PyInstaller build. The bootloader then takes that data out of the archive and puts it in `_image_data` as described above.
+
 ### Python files
 
 [PyInstaller/building/splash_templates.py, line L204, `build_script()`](https://github.com/pyinstaller/pyinstaller/blob/develop/PyInstaller/building/splash_templates.py#L204)

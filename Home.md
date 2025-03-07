@@ -44,3 +44,35 @@ In [bootloader/src/pyi_splash.c, line 943](https://github.com/maldata/pyinstalle
 
 - Defines the `SplashWriter` object, which defines the header of the archive (and therefore, how you find the stuff in it, including the tcl script)
 - The `SplashWriter` only seems to do things in its constructor
+
+## Plan
+
+1. Edit [PyInstaller/building/splash.py near line 330](https://github.com/maldata/pyinstaller/blob/gif-implementation/PyInstaller/building/splash.py#L330) to accommodate gif images. It may be easiest to do this by using `PIL`. Once the image is opened, [you can use the `GifImagePlugin`](https://pillow.readthedocs.io/en/stable/reference/plugins.html#module-PIL.GifImagePlugin) to see if there's an `n_frames` property.
+1. The image data will get fed to a `SplashWriter` as usual, but we'll need to give it more info, like the type of image file, the number of frames, and the delay time of each frame
+1. Pack that data in the `SplashWriter`, archive it as usual
+1. Archive gets read by the bootloader, which now needs to recognize a different splash data context object
+1. Data on frames gets passed to tcl
+
+### Sample code for reading gif in python
+
+Here's how we can read the duration of each frame / get the number of frames in python:
+
+```python
+from PIL import Image
+
+img = Image.open("input.gif")
+while True:
+    try:
+        frame_duration = img.info['duration']
+        duration += frame_duration
+        img.seek(img.tell() + 1)
+    except EOFError:
+        break
+```
+
+### Additional data to pass to tcl
+
+The image data is already in the archive, we just need to add:
+
+1. The number of frames in the gif
+1. An array of integers, one for each frame, representing the number of milliseconds for each frame

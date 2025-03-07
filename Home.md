@@ -74,5 +74,5 @@ while True:
 
 The image data is already in the archive, we just need to add:
 
-1. The number of frames in the gif
+1. The number of frames. If it's one, we assume it's not a gif
 1. An array of integers, one for each frame, representing the number of milliseconds for each frame

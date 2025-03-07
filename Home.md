@@ -13,7 +13,9 @@ The relevant files are [bootloader/src/pyi_splashlib.h](https://github.com/malda
 
 In [bootloader/src/pyi_splash.h, line 100](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.h#L100), we can see that `struct SPLASH_CONTEXT` contains a `char* script`, which is the entire tcl script (as a string) that gets assembled.
 
-[bootloader/src/pyi_splash.c, line 74](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#74) houses the `pyi_splash_setup()` function. This copies the script bytes from the bootloader header into the `SPLASH_CONTEXT`. Then, [on line 950] (https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#L950) (inside the thread that executes the tcl interpreter, `_splash_init()`), it actually executes the script by calling `PI_Tcl_EvalEx()`.
+[bootloader/src/pyi_splash.c, line 74](https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#74) houses the `pyi_splash_setup()` function. This copies the script bytes from the bootloader header into the `SPLASH_CONTEXT`. Then, [on line 950] (https://github.com/maldata/pyinstaller/blob/gif-implementation/bootloader/src/pyi_splash.c#L950), inside the thread that executes the tcl interpreter (`_splash_init()`), it actually executes the script by calling `PI_Tcl_EvalEx()`.
+
+I think PyInstaller calls some wrappers of [the tcl C API](https://www.tcl-lang.org/man/tcl/TclLib/contents.htm) that are named more or less the same as the normal C API calls.
 
 ### Python files
 
